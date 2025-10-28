@@ -2,7 +2,7 @@ class LoopConductor {
   constructor(bars = '4/4', bpm = 120, notes = 'C-D-Z-G', basePitch = 432) {
     this.bars = bars;
     this.bpm = bpm;
-    this.notes = notes.split(/[,-\s]+/);
+    this.notes = notes.split(/[,\-\s]+/);
     this.basePitch = basePitch;
 
     this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -11,8 +11,12 @@ class LoopConductor {
     this.currentBeat = 0;
   }
 
+  // Convert note letter → frequency (adjusted to 432 Hz if desired)
   getFrequency(note) {
-    const baseFreqs = { C: 261.63, D: 293.66, E: 329.63, F: 349.23, G: 392.0, A: 440.0, B: 493.88 };
+    const baseFreqs = {
+      C: 261.63, D: 293.66, E: 329.63,
+      F: 349.23, G: 392.00, A: 440.00, B: 493.88
+    };
     if (!baseFreqs[note]) return null;
     const ratio = this.basePitch / 440;
     return baseFreqs[note] * ratio;
@@ -42,10 +46,19 @@ class LoopConductor {
         const gain = this.audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.2, this.audioCtx.currentTime);
+
+        const now = this.audioCtx.currentTime;
+        const duration = spb * 0.9;
+
+        // Envelope smoothing — fade in/out to prevent clicks
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(0.2, now + 0.01);          // fade in
+        gain.gain.setValueAtTime(0.2, now + duration - 0.05);
+        gain.gain.linearRampToValueAtTime(0, now + duration);         // fade out
+
         osc.connect(gain).connect(this.audioCtx.destination);
-        osc.start();
-        osc.stop(this.audioCtx.currentTime + spb * 0.9);
+        osc.start(now);
+        osc.stop(now + duration);
       }
 
       this.currentBeat = (this.currentBeat + 1) % beats;
