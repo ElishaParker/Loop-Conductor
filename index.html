@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LoopConductor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>🎵 LoopConductor</h1>
+  <div class="controls">
+    <label>Bars:</label> <input id="bars" value="4/4"><br>
+    <label>BPM:</label> <input id="bpm" type="number" value="120"><br>
+    <label>Notes:</label> <input id="notes" value="C-D-Z-G"><br>
+    <label>Base Pitch (Hz):</label> <input id="pitch" type="number" value="432"><br>
+    <button id="play">▶ Play</button>
+    <button id="stop">⏹ Stop</button>
+  </div>
+
+  <script type="module">
+    import LoopConductor from './loopconductor.js';
+
+    const playBtn = document.getElementById('play');
+    const stopBtn = document.getElementById('stop');
+    let loop;
+
+    playBtn.onclick = () => {
+      if (loop) loop.stop();
+      loop = new LoopConductor(
+        document.getElementById('bars').value,
+        parseInt(document.getElementById('bpm').value),
+        document.getElementById('notes').value,
+        parseFloat(document.getElementById('pitch').value)
+      );
+      loop.play();
+    };
+
+    stopBtn.onclick = () => loop?.stop();
+  </script>
+</body>
+</html>
