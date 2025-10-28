@@ -20,4 +20,7 @@ A simple looping sequencer prototype built in JavaScript using the Web Audio API
 - Phase 3: LFO & Pan controls
 - Phase 4: Save/load pattern system
 
-© 2025 Elisha Blue Parker — All rights reserved.
+License:
+© 2025 Elisha Blue Parker. All Rights Reserved.
+This software is licensed for personal and commercial music production use.
+Redistribution, reverse-engineering, or resale of source code or assets is prohibited without written permission.
